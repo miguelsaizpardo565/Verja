@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "907113941243",
+    "project_id": "portero-86031",
+    "storage_bucket": "portero-86031.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:907113941243:android:1958920a19492b20f6c85e",
+        "android_client_info": {
+          "package_name": "com.saizpardo.portero"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBIh9gGJx-ZvvMCwUkXeSugoIJKzhzZPu8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

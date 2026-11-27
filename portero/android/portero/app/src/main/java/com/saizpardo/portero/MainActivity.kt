@@ -1,0 +1,106 @@
+package com.saizpardo.portero
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.util.Log
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import com.google.firebase.messaging.FirebaseMessaging
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var tvStatus: TextView
+
+    private val requestNotificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) {
+                Log.w("PorteroMain", "Permiso POST_NOTIFICATIONS no concedido")
+            }
+            subscribeToCallTopic()
+            checkFullScreenIntentPermission()
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        tvStatus = findViewById(R.id.tvStatus)
+        findViewById<Button>(R.id.btnResubscribe).setOnClickListener {
+            subscribeToCallTopic()
+        }
+
+        requestNotificationsIfNeeded()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        updateFullScreenStatusText()
+    }
+
+    private fun requestNotificationsIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (granted) {
+                subscribeToCallTopic()
+                checkFullScreenIntentPermission()
+            } else {
+                requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            subscribeToCallTopic()
+        }
+    }
+
+    private fun checkFullScreenIntentPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (!nm.canUseFullScreenIntent()) {
+                val intent = Intent(
+                    Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT,
+                    Uri.parse("package:$packageName")
+                )
+                startActivity(intent)
+            }
+        }
+        updateFullScreenStatusText()
+    }
+
+    private fun updateFullScreenStatusText() {
+        val canFullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.canUseFullScreenIntent()
+        } else {
+            true
+        }
+        val fsiState = if (canFullScreen) "activo" else "revisar en Ajustes"
+        tvStatus.text = "Topic: portero/llamada | Pantalla completa: $fsiState"
+    }
+
+    private fun subscribeToCallTopic() {
+        tvStatus.text = "Suscribiendo a portero/llamada..."
+        FirebaseMessaging.getInstance().subscribeToTopic("portero/llamada")
+            .addOnCompleteListener { task ->
+                if (task.isSuccessful) {
+                    Log.d("PorteroMain", "Suscrito a portero/llamada")
+                    updateFullScreenStatusText()
+                } else {
+                    Log.e("PorteroMain", "Error al suscribir", task.exception)
+                    tvStatus.text = "Error al suscribir a portero/llamada"
+                }
+            }
+    }
+}

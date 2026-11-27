@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "896732450019",
+    "project_id": "verja-1b434",
+    "storage_bucket": "verja-1b434.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:896732450019:android:a18210d0377f7d8eb089d6",
+        "android_client_info": {
+          "package_name": "com.saizpardo.verja"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkTN_QLh1GylsmKJvI5BLDkYbBGidCmME"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

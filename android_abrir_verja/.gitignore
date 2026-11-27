@@ -1,0 +1,38 @@
+# Archivos compilados y de compilación
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jar
+*.war
+*.ear
+*.iml
+
+# Carpetas generadas por Gradle y Android Studio
+.gradle/
+build/
+**/build/
+captures/
+.externalNativeBuild/
+.cxx/
+out/
+
+# Configuración local de ruta del SDK/NDK (específica de cada equipo)
+local.properties
+
+# Metadatos y caché del IDE
+.idea/
+*.hprof
+*.bak
+*.orig
+*.pyc
+*.pyo
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Keystores y secretos (evita subir firmas o claves)
+*.jks
+*.keystore
