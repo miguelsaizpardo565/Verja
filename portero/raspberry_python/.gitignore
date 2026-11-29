@@ -1,2 +1,3 @@
 # ignorar las carpetas de entorno python3 -m venv entorno_windows o bien entorno_linux
 **/entorno_*
+serviceAccountKey.json
