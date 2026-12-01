@@ -18,6 +18,8 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 
+private const val TOPIC:String = "portero_llamada"
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
@@ -33,6 +35,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
 
         if (FirebaseApp.getApps(this).isEmpty()) {
             FirebaseApp.initializeApp(this)
@@ -93,19 +96,19 @@ class MainActivity : AppCompatActivity() {
             true
         }
         val fsiState = if (canFullScreen) "activo" else "revisar en Ajustes"
-        tvStatus.text = "Topic: portero/llamada | Pantalla completa: $fsiState"
+        tvStatus.text = "Topic:  $TOPIC | Pantalla completa: $fsiState"
     }
 
     private fun subscribeToCallTopic() {
-        tvStatus.text = "Suscribiendo a portero/llamada..."
-        FirebaseMessaging.getInstance().subscribeToTopic("portero/llamada")
+        tvStatus.text = "Suscribiendo a $TOPIC..."
+        FirebaseMessaging.getInstance().subscribeToTopic(TOPIC)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
-                    Log.d("PorteroMain", "Suscrito a portero/llamada")
+                    Log.d("PorteroMain", "Suscrito a $TOPIC")
                     updateFullScreenStatusText()
                 } else {
                     Log.e("PorteroMain", "Error al suscribir", task.exception)
-                    tvStatus.text = "Error al suscribir a portero/llamada"
+                    tvStatus.text = "Error al suscribir a $TOPIC"
                 }
             }
     }

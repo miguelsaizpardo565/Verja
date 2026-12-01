@@ -39,7 +39,7 @@ class IncomingCallActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_incoming_call)
 
-        val callerName = intent?.getStringExtra("caller") ?: "Llamada entrante"
+        val callerName = intent?.getStringExtra("caller") ?: "Llaman a portero de Cantueso"
         val callId = intent?.getStringExtra("call_id").orEmpty()
 
         findViewById<TextView>(R.id.tvCallerName).text = callerName

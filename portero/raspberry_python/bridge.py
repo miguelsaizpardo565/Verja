@@ -50,7 +50,7 @@ def on_message(client, userdata, msg):
             "type": "portero_call",
             "payload": payload_str,
         },
-        topic="portero_alertas",  # Asegúrate de suscribir el dispositivo a este topic
+        topic="portero_llamada",  # Asegúrate de suscribir el dispositivo a este topic
         android=messaging.AndroidConfig(
             priority="high",
         )
