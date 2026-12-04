@@ -2,12 +2,15 @@ package com.saizpardo.portero
 
 import android.app.KeyguardManager
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -123,15 +126,38 @@ class IncomingCallActivity : AppCompatActivity() {
     private fun handleAccept(callId: String) {
         stopRingtoneAndVibration()
         dismissCallNotification()
-        // Aquí inicia tu acción (ej. abrir vídeo/audio, enviar señal por MQTT/Firestore, etc.)
         Toast.makeText(this, "Llamada aceptada ($callId)", Toast.LENGTH_SHORT).show()
+
+        val appContext = applicationContext
+
+        TapoCameraTrigger.arm()
+
+        val tapoIntent = appContext.packageManager.getLaunchIntentForPackage("com.tplink.iot")
+        if (tapoIntent != null) {
+            tapoIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            appContext.startActivity(tapoIntent)
+        }
+
+        Handler(Looper.getMainLooper()).postDelayed({
+            val verjaIntent = Intent().apply {
+                component = ComponentName(
+                    "com.saizpardo.verja",
+                    "com.saizpardo.verja.MainActivity"
+                )
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            }
+            try {
+                appContext.startActivity(verjaIntent)
+            } catch (_: Exception) {
+            }
+        }, 1200L)
+
         finish()
     }
 
     private fun handleDecline(callId: String) {
         stopRingtoneAndVibration()
         dismissCallNotification()
-        // Aquí notifica el rechazo si lo necesitas
         Toast.makeText(this, "Llamada rechazada ($callId)", Toast.LENGTH_SHORT).show()
         finish()
     }
@@ -142,7 +168,7 @@ class IncomingCallActivity : AppCompatActivity() {
     }
 
     companion object {
-        const val ACTION_ACCEPT = "com.ejemplo.portero.ACTION_ACCEPT"
-        const val ACTION_DECLINE = "com.ejemplo.portero.ACTION_DECLINE"
+        const val ACTION_ACCEPT = "com.saizpardo.portero.ACTION_ACCEPT"
+        const val ACTION_DECLINE = "com.saizpardo.portero.ACTION_DECLINE"
     }
 }

@@ -2,6 +2,7 @@ package com.saizpardo.portero
 
 import android.Manifest
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -18,7 +19,7 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 
-private const val TOPIC:String = "portero_llamada"
+private const val TOPIC: String = "portero_llamada"
 
 class MainActivity : AppCompatActivity() {
 
@@ -36,7 +37,6 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-
         if (FirebaseApp.getApps(this).isEmpty()) {
             FirebaseApp.initializeApp(this)
         }
@@ -47,13 +47,20 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnResubscribe).setOnClickListener {
             subscribeToCallTopic()
         }
+        findViewById<Button?>(R.id.btnAccessibility)?.setOnClickListener {
+            if (!isAccessibilityServiceEnabled(this, TapoAutoClickService::class.java)) {
+                openAccessibilitySettings(this)
+            } else {
+                updateStatusText()
+            }
+        }
 
         requestNotificationsIfNeeded()
     }
 
     override fun onResume() {
         super.onResume()
-        updateFullScreenStatusText()
+        updateStatusText()
     }
 
     private fun requestNotificationsIfNeeded() {
@@ -85,10 +92,10 @@ class MainActivity : AppCompatActivity() {
                 startActivity(intent)
             }
         }
-        updateFullScreenStatusText()
+        updateStatusText()
     }
 
-    private fun updateFullScreenStatusText() {
+    private fun updateStatusText() {
         val canFullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.canUseFullScreenIntent()
@@ -96,7 +103,33 @@ class MainActivity : AppCompatActivity() {
             true
         }
         val fsiState = if (canFullScreen) "activo" else "revisar en Ajustes"
-        tvStatus.text = "Topic:  $TOPIC | Pantalla completa: $fsiState"
+
+        val a11yEnabled = isAccessibilityServiceEnabled(this, TapoAutoClickService::class.java)
+        val a11yState = if (a11yEnabled) "activo" else "desactivado"
+
+        tvStatus.text = "Topic: $TOPIC | Pantalla completa: $fsiState | Accesibilidad: $a11yState"
+    }
+
+    private fun isAccessibilityServiceEnabled(
+        context: Context,
+        serviceClass: Class<*>
+    ): Boolean {
+        val expectedComponent = ComponentName(context, serviceClass).flattenToString()
+        val enabledServices = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+
+        return enabledServices
+            .split(':')
+            .any { it.equals(expectedComponent, ignoreCase = true) }
+    }
+
+    private fun openAccessibilitySettings(context: Context) {
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 
     private fun subscribeToCallTopic() {
@@ -105,7 +138,7 @@ class MainActivity : AppCompatActivity() {
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     Log.d("PorteroMain", "Suscrito a $TOPIC")
-                    updateFullScreenStatusText()
+                    updateStatusText()
                 } else {
                     Log.e("PorteroMain", "Error al suscribir", task.exception)
                     tvStatus.text = "Error al suscribir a $TOPIC"
