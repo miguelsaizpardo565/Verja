@@ -2,7 +2,6 @@ package com.saizpardo.portero
 
 import android.Manifest
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -48,11 +47,14 @@ class MainActivity : AppCompatActivity() {
             subscribeToCallTopic()
         }
         findViewById<Button?>(R.id.btnAccessibility)?.setOnClickListener {
-            if (!isAccessibilityServiceEnabled(this, TapoAutoClickService::class.java)) {
-                openAccessibilitySettings(this)
+            if (!AccessibilityHelper.isServiceEnabled(this, TapoAutoClickService::class.java)) {
+                AccessibilityHelper.openSettings(this)
             } else {
                 updateStatusText()
             }
+        }
+        findViewById<Button?>(R.id.btnOpenTapoVerja)?.setOnClickListener {
+            TapoVerjaLauncher.launchTapoAndVerja(this)
         }
 
         requestNotificationsIfNeeded()
@@ -104,32 +106,10 @@ class MainActivity : AppCompatActivity() {
         }
         val fsiState = if (canFullScreen) "activo" else "revisar en Ajustes"
 
-        val a11yEnabled = isAccessibilityServiceEnabled(this, TapoAutoClickService::class.java)
+        val a11yEnabled = AccessibilityHelper.isServiceEnabled(this, TapoAutoClickService::class.java)
         val a11yState = if (a11yEnabled) "activo" else "desactivado"
 
         tvStatus.text = "Topic: $TOPIC | Pantalla completa: $fsiState | Accesibilidad: $a11yState"
-    }
-
-    private fun isAccessibilityServiceEnabled(
-        context: Context,
-        serviceClass: Class<*>
-    ): Boolean {
-        val expectedComponent = ComponentName(context, serviceClass).flattenToString()
-        val enabledServices = Settings.Secure.getString(
-            context.contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-
-        return enabledServices
-            .split(':')
-            .any { it.equals(expectedComponent, ignoreCase = true) }
-    }
-
-    private fun openAccessibilitySettings(context: Context) {
-        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(intent)
     }
 
     private fun subscribeToCallTopic() {

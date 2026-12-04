@@ -2,7 +2,7 @@ package com.saizpardo.portero
 
 object TapoCameraTrigger {
     @Volatile var pendingSinceMs: Long = 0L
-    const val TIMEOUT_MS = 8000L
+    const val TIMEOUT_MS = 15000L
 
     fun arm() {
         pendingSinceMs = System.currentTimeMillis()

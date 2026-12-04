@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">Portero</string>
     <string name="caller">Llaman a portero de Cantueso</string>
+    <string name="ajustes_de_accesibilidad">Ajustes de accesibilidad</string>
+    <string name="comprobar_suscripci_n">Comprobar suscripción</string>
+    <string name="inicializando">Inicializando...</string>
+    <string name="abrir_c_mara_y_verja">Abrir cámara y verja</string>
 </resources>

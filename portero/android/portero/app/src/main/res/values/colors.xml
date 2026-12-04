@@ -7,4 +7,12 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="portero_bg_dark">#0B192C</color>
+    <color name="portero_surface">#162A45</color>
+    <color name="portero_accent">#1E88E5</color>
+    <color name="portero_accent_soft">#263F61</color>
+    <color name="portero_accept">#2E7D32</color>
+    <color name="portero_decline">#C62828</color>
+    <color name="portero_text_primary">#F4F7FA</color>
+    <color name="portero_text_secondary">#A9BBD1</color>
 </resources>

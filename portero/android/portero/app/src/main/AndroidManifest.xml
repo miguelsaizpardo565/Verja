@@ -8,6 +8,8 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:icon="@drawable/ic_portero_launcher"
+        android:roundIcon="@drawable/ic_portero_launcher"
         android:allowBackup="true"
         android:label="Portero"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
@@ -49,4 +51,9 @@
         </service>
 
     </application>
+
+    <queries>
+        <package android:name="com.tplink.iot" />
+        <package android:name="com.saizpardo.verja" />
+    </queries>
 </manifest>

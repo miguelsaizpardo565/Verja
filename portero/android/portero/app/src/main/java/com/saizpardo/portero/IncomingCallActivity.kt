@@ -2,15 +2,12 @@ package com.saizpardo.portero
 
 import android.app.KeyguardManager
 import android.app.NotificationManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -127,31 +124,7 @@ class IncomingCallActivity : AppCompatActivity() {
         stopRingtoneAndVibration()
         dismissCallNotification()
         Toast.makeText(this, "Llamada aceptada ($callId)", Toast.LENGTH_SHORT).show()
-
-        val appContext = applicationContext
-
-        TapoCameraTrigger.arm()
-
-        val tapoIntent = appContext.packageManager.getLaunchIntentForPackage("com.tplink.iot")
-        if (tapoIntent != null) {
-            tapoIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            appContext.startActivity(tapoIntent)
-        }
-
-        Handler(Looper.getMainLooper()).postDelayed({
-            val verjaIntent = Intent().apply {
-                component = ComponentName(
-                    "com.saizpardo.verja",
-                    "com.saizpardo.verja.MainActivity"
-                )
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            }
-            try {
-                appContext.startActivity(verjaIntent)
-            } catch (_: Exception) {
-            }
-        }, 1200L)
-
+        TapoVerjaLauncher.launchTapoAndVerja(this)
         finish()
     }
 

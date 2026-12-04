@@ -2,29 +2,81 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
+    android:background="@color/portero_bg_dark"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="20dp">
 
     <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Inicializando..."
-        android:textAlignment="center"
-        android:textSize="16sp" />
+        android:layout_marginTop="12dp"
+        android:text="Portero Cantueso"
+        android:textColor="@color/portero_text_primary"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="20dp"
+        android:text="Control de avisos, accesibilidad y cámara"
+        android:textColor="@color/portero_text_secondary"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card_portero"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ESTADO DEL SISTEMA"
+            android:textColor="@color/portero_text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="4dp"
+            android:text="Iniciando..."
+            android:textColor="@color/portero_text_primary"
+            android:textSize="15sp" />
+    </LinearLayout>
 
     <Button
-        android:id="@+id/btnResubscribe"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/btnOpenTapoVerja"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
         android:layout_marginTop="20dp"
-        android:text="Comprobar suscripción" />
+        android:backgroundTint="@color/portero_accent"
+        android:text="Abrir cámara Tapo y verja"
+        android:textColor="@color/portero_text_primary"
+        android:textStyle="bold" />
 
     <Button
         android:id="@+id/btnAccessibility"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ajustes de accesibilidad" />
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/portero_accent_soft"
+        android:text="Ajustes de accesibilidad"
+        android:textColor="@color/portero_text_primary" />
+
+    <Button
+        android:id="@+id/btnResubscribe"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="@color/portero_accent_soft"
+        android:text="Resuscribir aviso FCM"
+        android:textColor="@color/portero_text_primary" />
 
 </LinearLayout>
