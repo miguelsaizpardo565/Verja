@@ -5,10 +5,16 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
+import android.graphics.Typeface
 import android.util.Log
 import android.widget.Button
 import android.widget.TextView
@@ -19,10 +25,13 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
 
 private const val TOPIC: String = "portero_llamada"
+private const val ACTION_COLOR = 0xFFFF5252.toInt()
+private const val OK_COLOR = 0xFF66BB6A.toInt()
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
+    private var isTopicSubscribed: Boolean? = null
 
     private val requestNotificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -98,31 +107,89 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateStatusText() {
+        val issues = mutableListOf<Pair<String, String>>()
+
+        if (isTopicSubscribed != true) {
+            val reason = if (isTopicSubscribed == false) {
+                "Sin suscripción a $TOPIC"
+            } else {
+                "Suscripción a $TOPIC pendiente"
+            }
+            issues.add(reason to "Pulsa \"Resuscribir aviso FCM\"")
+        }
+
         val canFullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.canUseFullScreenIntent()
         } else {
             true
         }
-        val fsiState = if (canFullScreen) "activo" else "revisar en Ajustes"
+        if (!canFullScreen) {
+            issues.add(
+                "Pantalla completa desactivada" to "Actívala en Ajustes de la aplicación"
+            )
+        }
 
         val a11yEnabled = AccessibilityHelper.isServiceEnabled(this, TapoAutoClickService::class.java)
-        val a11yState = if (a11yEnabled) "activo" else "desactivado"
+        if (!a11yEnabled) {
+            issues.add(
+                "Accesibilidad desactivada" to "Pulsa \"Ajustes de accesibilidad\" y activa el servicio"
+            )
+        }
 
-        tvStatus.text = "Topic: $TOPIC | Pantalla completa: $fsiState | Accesibilidad: $a11yState"
+        if (issues.isEmpty()) {
+            val okText = SpannableStringBuilder("Estado correcto").apply {
+                setSpan(
+                    ForegroundColorSpan(OK_COLOR),
+                    0,
+                    length,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            tvStatus.text = okText
+            return
+        }
+
+        val builder = SpannableStringBuilder()
+        issues.forEachIndexed { index, (problem, action) ->
+            if (index > 0) {
+                builder.append("\n")
+            }
+            builder.append("$problem -> ")
+
+            val actionStart = builder.length
+            builder.append(action)
+            val actionEnd = builder.length
+
+            builder.setSpan(
+                ForegroundColorSpan(ACTION_COLOR),
+                actionStart,
+                actionEnd,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+            builder.setSpan(
+                StyleSpan(Typeface.BOLD),
+                actionStart,
+                actionEnd,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        tvStatus.text = builder
     }
 
     private fun subscribeToCallTopic() {
-        tvStatus.text = "Suscribiendo a $TOPIC..."
+        isTopicSubscribed = null
+        updateStatusText()
         FirebaseMessaging.getInstance().subscribeToTopic(TOPIC)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     Log.d("PorteroMain", "Suscrito a $TOPIC")
-                    updateStatusText()
+                    isTopicSubscribed = true
                 } else {
                     Log.e("PorteroMain", "Error al suscribir", task.exception)
-                    tvStatus.text = "Error al suscribir a $TOPIC"
+                    isTopicSubscribed = false
                 }
+                updateStatusText()
             }
     }
 }
