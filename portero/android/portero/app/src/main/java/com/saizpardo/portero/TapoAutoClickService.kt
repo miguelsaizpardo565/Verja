@@ -92,7 +92,6 @@ class TapoAutoClickService : AccessibilityService() {
         if (performed) {
             TapoCameraTrigger.disarm()
             cancelPoll()
-            TapoVerjaLauncher.launchVerjaAfterTapoClick(this@TapoAutoClickService, 500L)
             return true
         }
 

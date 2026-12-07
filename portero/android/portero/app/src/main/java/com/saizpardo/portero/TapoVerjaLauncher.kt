@@ -13,15 +13,15 @@ object TapoVerjaLauncher {
     private const val TAPO_PACKAGE = "com.tplink.iot"
     private const val VERJA_PACKAGE = "com.saizpardo.verja"
     private const val VERJA_ACTIVITY = "com.saizpardo.verja.MainActivity"
-    private const val VERJA_FALLBACK_DELAY_MS = 4000L
+    private const val VERJA_LAUNCH_DELAY_MS = 300L
 
     private val handler = Handler(Looper.getMainLooper())
-    private var fallbackRunnable: Runnable? = null
+    private var verjaLaunchRunnable: Runnable? = null
 
     fun launchTapoAndVerja(context: Context) {
         val appContext = context.applicationContext
 
-        cancelFallbackLaunch()
+        cancelScheduledVerjaLaunch()
         TapoCameraTrigger.arm()
 
         val tapoIntent = appContext.packageManager.getLaunchIntentForPackage(TAPO_PACKAGE)
@@ -36,29 +36,17 @@ object TapoVerjaLauncher {
             Log.w(TAG, "getLaunchIntentForPackage devolvió null para $TAPO_PACKAGE")
         }
 
-        val pendingFallback = Runnable {
-            fallbackRunnable = null
-            if (TapoCameraTrigger.isArmed()) {
-                Log.d(TAG, "Fallback: no se pulsó Tapo a tiempo, lanzando $VERJA_PACKAGE")
-                TapoCameraTrigger.disarm()
-                launchVerja(appContext)
-            }
-        }
-        fallbackRunnable = pendingFallback
-        handler.postDelayed(pendingFallback, VERJA_FALLBACK_DELAY_MS)
-    }
-
-    fun launchVerjaAfterTapoClick(context: Context, delayMs: Long = 500L) {
-        val appContext = context.applicationContext
-        cancelFallbackLaunch()
-        handler.postDelayed({
+        val pendingVerja = Runnable {
+            verjaLaunchRunnable = null
             launchVerja(appContext)
-        }, delayMs)
+        }
+        verjaLaunchRunnable = pendingVerja
+        handler.postDelayed(pendingVerja, VERJA_LAUNCH_DELAY_MS)
     }
 
-    fun cancelFallbackLaunch() {
-        fallbackRunnable?.let { handler.removeCallbacks(it) }
-        fallbackRunnable = null
+    fun cancelScheduledVerjaLaunch() {
+        verjaLaunchRunnable?.let { handler.removeCallbacks(it) }
+        verjaLaunchRunnable = null
     }
 
     fun launchVerja(context: Context) {

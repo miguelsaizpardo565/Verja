@@ -1,6 +1,5 @@
 package com.saizpardo.verja
 
-import android.app.ComponentCaller
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -10,34 +9,46 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.net.toUri
 
 class MainActivity : AppCompatActivity() {
+
+    private val overlayPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+            if (Settings.canDrawOverlays(this)) {
+                startFloatingServiceAndFinish()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Permiso de mostrar sobre otras apps necesario",
+                    Toast.LENGTH_SHORT
+                ).show()
+                finish()
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ensureOverlayAndStartService()
+    }
 
-        // Solicita permiso si no está concedido
-        if (!Settings.canDrawOverlays(this)) {
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        ensureOverlayAndStartService()
+    }
+
+    private fun ensureOverlayAndStartService() {
+        if (Settings.canDrawOverlays(this)) {
+            startFloatingServiceAndFinish()
+        } else {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 "package:$packageName".toUri()
             )
-            val startForResult = registerForActivityResult(
-                ActivityResultContracts.StartActivityForResult()
-            ) {
-                fun onActivityResult(
-                    requestCode: Int,
-                    resultCode: Int,
-                    data: Intent?,
-                    caller: ComponentCaller
-                ) = if (Settings.canDrawOverlays(this)) {
-                    startService(Intent(this, FloatingButtonService::class.java))
-                    finish()
-                } else {
-                    Toast.makeText(this, "Permiso necesario", Toast.LENGTH_SHORT).show()
-                }
-            }
-            startForResult.launch(intent)
-        } else {
-            startService(Intent(this, FloatingButtonService::class.java))
-            finish() // Cierra la activity
+            overlayPermissionLauncher.launch(intent)
         }
+    }
+
+    private fun startFloatingServiceAndFinish() {
+        startService(Intent(this, FloatingButtonService::class.java))
+        finish()
     }
 }
