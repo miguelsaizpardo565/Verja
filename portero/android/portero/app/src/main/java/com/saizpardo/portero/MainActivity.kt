@@ -15,13 +15,15 @@ import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
 import android.util.Log
-import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.FirebaseApp
@@ -87,40 +89,81 @@ class MainActivity : AppCompatActivity() {
         rvCallVideos = findViewById(R.id.rvCallVideos)
         tvCallsEmpty = findViewById(R.id.tvCallsEmpty)
 
-        callsAdapter = CallVideosAdapter { item ->
-            val intent = Intent(this, VideoPlayerActivity::class.java).apply {
-                putExtra(VideoPlayerActivity.EXTRA_TITLE, item.displayLabel)
-                putExtra(VideoPlayerActivity.EXTRA_STREAM_URL, item.streamUrl)
+        callsAdapter = CallVideosAdapter(
+            onItemClick = { item ->
+                val intent = Intent(this, VideoPlayerActivity::class.java).apply {
+                    putExtra(VideoPlayerActivity.EXTRA_TITLE, item.displayLabel)
+                    putExtra(VideoPlayerActivity.EXTRA_STREAM_URL, item.streamUrl)
+                }
+                startActivity(intent)
+            },
+            onDeleteClick = { item ->
+                confirmAndDeleteCall(item)
             }
-            startActivity(intent)
-        }
+        )
 
-        rvCallVideos.layoutManager = LinearLayoutManager(this)
+        val layoutManager = LinearLayoutManager(this)
+        rvCallVideos.layoutManager = layoutManager
         rvCallVideos.adapter = callsAdapter
+        rvCallVideos.addItemDecoration(
+            DividerItemDecoration(this, layoutManager.orientation)
+        )
 
         findViewById<Button?>(R.id.btnRefreshCalls)?.setOnClickListener {
             loadCallVideos()
         }
     }
 
-    private fun loadCallVideos() {
-        tvCallsEmpty.text = "Cargando llamadas..."
-        tvCallsEmpty.visibility = View.VISIBLE
+    private fun confirmAndDeleteCall(item: CallVideoItem) {
+        AlertDialog.Builder(this)
+            .setTitle("Borrar grabación")
+            .setMessage("¿Seguro que quieres borrar \"${item.displayLabel}\" de Google Drive?")
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Borrar") { _, _ ->
+                deleteCallAndRefresh(item)
+            }
+            .show()
+    }
+
+    private fun deleteCallAndRefresh(item: CallVideoItem) {
+        tvCallsEmpty.text = "Borrando vídeo..."
+        tvCallsEmpty.visibility = android.view.View.VISIBLE
 
         lifecycleScope.launch {
-            val result = DriveCallsRepository.fetchRecentCalls()
+            val result = DriveCallsRepository.deleteCallVideo( this@MainActivity, item.id )
+            result.onSuccess {
+                Toast.makeText(this@MainActivity, "Vídeo borrado", Toast.LENGTH_SHORT).show()
+                loadCallVideos()
+            }.onFailure { err ->
+                Log.e("PorteroMain", "Error al borrar vídeo ${item.id}", err)
+                Toast.makeText(
+                    this@MainActivity,
+                    "No se pudo borrar: ${err.localizedMessage ?: "sin detalle"}",
+                    Toast.LENGTH_LONG
+                ).show()
+                loadCallVideos()
+            }
+        }
+    }
+
+    private fun loadCallVideos() {
+        tvCallsEmpty.text = "Cargando llamadas..."
+        tvCallsEmpty.visibility = android.view.View.VISIBLE
+
+        lifecycleScope.launch {
+            val result = DriveCallsRepository.fetchRecentCalls( this@MainActivity )
             result.onSuccess { list ->
                 callsAdapter.submitList(list)
                 if (list.isEmpty()) {
                     tvCallsEmpty.text = "No hay vídeos de llamadas en la carpeta"
-                    tvCallsEmpty.visibility = View.VISIBLE
+                    tvCallsEmpty.visibility = android.view.View.VISIBLE
                 } else {
-                    tvCallsEmpty.visibility = View.GONE
+                    tvCallsEmpty.visibility = android.view.View.GONE
                 }
             }.onFailure { err ->
                 Log.e("PorteroMain", "Error al cargar llamadas desde Drive", err)
                 tvCallsEmpty.text = "Error al cargar llamadas: ${err.localizedMessage ?: "sin detalle"}"
-                tvCallsEmpty.visibility = View.VISIBLE
+                tvCallsEmpty.visibility = android.view.View.VISIBLE
             }
         }
     }
@@ -166,7 +209,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 "Suscripción a $TOPIC pendiente"
             }
-            issues.add(reason to "Pulsa \"Resuscribir aviso FCM\"")
+            issues.add(reason to "Pulsa \"Resuscribir FCM\"")
         }
 
         val canFullScreen = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -184,7 +227,7 @@ class MainActivity : AppCompatActivity() {
         val a11yEnabled = AccessibilityHelper.isServiceEnabled(this, TapoAutoClickService::class.java)
         if (!a11yEnabled) {
             issues.add(
-                "Accesibilidad desactivada" to "Pulsa \"Ajustes de accesibilidad\" y activa el servicio"
+                "Accesibilidad desactivada" to "Pulsa \"Accesibilidad\" y activa el servicio"
             )
         }
 

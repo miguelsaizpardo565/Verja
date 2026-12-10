@@ -9,6 +9,9 @@
 *.ear
 *.iml
 
+# Fichero con "secrets"
+drive_secrets.xml
+
 # Carpetas generadas por Gradle y Android Studio
 .gradle/
 build/

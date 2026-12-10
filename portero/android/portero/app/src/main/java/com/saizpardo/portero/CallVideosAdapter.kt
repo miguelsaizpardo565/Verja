@@ -3,11 +3,13 @@ package com.saizpardo.portero
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 
 class CallVideosAdapter(
-    private val onItemClick: (CallVideoItem) -> Unit
+    private val onItemClick: (CallVideoItem) -> Unit,
+    private val onDeleteClick: (CallVideoItem) -> Unit
 ) : RecyclerView.Adapter<CallVideosAdapter.ViewHolder>() {
 
     private val items = mutableListOf<CallVideoItem>()
@@ -29,6 +31,7 @@ class CallVideosAdapter(
         holder.tvTitle.text = item.displayLabel
         holder.tvSubtitle.text = item.name
         holder.itemView.setOnClickListener { onItemClick(item) }
+        holder.btnDelete.setOnClickListener { onDeleteClick(item) }
     }
 
     override fun getItemCount(): Int = items.size
@@ -36,5 +39,6 @@ class CallVideosAdapter(
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val tvTitle: TextView = view.findViewById(R.id.tvCallTitle)
         val tvSubtitle: TextView = view.findViewById(R.id.tvCallFilename)
+        val btnDelete: ImageButton = view.findViewById(R.id.btnDeleteCall)
     }
 }
