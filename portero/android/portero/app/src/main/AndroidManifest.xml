@@ -30,6 +30,11 @@
             android:excludeFromRecents="true"
             android:taskAffinity="" />
 
+        <activity
+            android:name=".VideoPlayerActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout" />
+
         <service
             android:name=".PorteroFirebaseMessagingService"
             android:exported="false">

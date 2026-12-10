@@ -5,7 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -14,15 +14,19 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
-import android.graphics.Typeface
 import android.util.Log
+import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.FirebaseApp
 import com.google.firebase.messaging.FirebaseMessaging
+import kotlinx.coroutines.launch
 
 private const val TOPIC: String = "portero_llamada"
 private const val ACTION_COLOR = 0xFFFF5252.toInt()
@@ -31,6 +35,9 @@ private const val OK_COLOR = 0xFF66BB6A.toInt()
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
+    private lateinit var rvCallVideos: RecyclerView
+    private lateinit var tvCallsEmpty: TextView
+    private lateinit var callsAdapter: CallVideosAdapter
     private var isTopicSubscribed: Boolean? = null
 
     private val requestNotificationPermission =
@@ -66,12 +73,56 @@ class MainActivity : AppCompatActivity() {
             TapoVerjaLauncher.launchTapoAndVerja(this)
         }
 
+        setupCallVideosList()
         requestNotificationsIfNeeded()
     }
 
     override fun onResume() {
         super.onResume()
         updateStatusText()
+        loadCallVideos()
+    }
+
+    private fun setupCallVideosList() {
+        rvCallVideos = findViewById(R.id.rvCallVideos)
+        tvCallsEmpty = findViewById(R.id.tvCallsEmpty)
+
+        callsAdapter = CallVideosAdapter { item ->
+            val intent = Intent(this, VideoPlayerActivity::class.java).apply {
+                putExtra(VideoPlayerActivity.EXTRA_TITLE, item.displayLabel)
+                putExtra(VideoPlayerActivity.EXTRA_STREAM_URL, item.streamUrl)
+            }
+            startActivity(intent)
+        }
+
+        rvCallVideos.layoutManager = LinearLayoutManager(this)
+        rvCallVideos.adapter = callsAdapter
+
+        findViewById<Button?>(R.id.btnRefreshCalls)?.setOnClickListener {
+            loadCallVideos()
+        }
+    }
+
+    private fun loadCallVideos() {
+        tvCallsEmpty.text = "Cargando llamadas..."
+        tvCallsEmpty.visibility = View.VISIBLE
+
+        lifecycleScope.launch {
+            val result = DriveCallsRepository.fetchRecentCalls()
+            result.onSuccess { list ->
+                callsAdapter.submitList(list)
+                if (list.isEmpty()) {
+                    tvCallsEmpty.text = "No hay vídeos de llamadas en la carpeta"
+                    tvCallsEmpty.visibility = View.VISIBLE
+                } else {
+                    tvCallsEmpty.visibility = View.GONE
+                }
+            }.onFailure { err ->
+                Log.e("PorteroMain", "Error al cargar llamadas desde Drive", err)
+                tvCallsEmpty.text = "Error al cargar llamadas: ${err.localizedMessage ?: "sin detalle"}"
+                tvCallsEmpty.visibility = View.VISIBLE
+            }
+        }
     }
 
     private fun requestNotificationsIfNeeded() {

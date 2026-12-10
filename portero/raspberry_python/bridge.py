@@ -29,18 +29,19 @@ FIREBASE_CREDENTIALS_PATH = os.path.join(
 
 # --- CONFIGURACIÓN DE GRABACIÓN (FFMPEG) Y GOOGLE DRIVE (RCLONE) ---
 RTSP_URL = os.getenv(
-    "RTSP_URL", "rtsp://cantueso:Pilonte129@192.168.1.26:554/stream1"
+    "RTSP_URL", "rtsp://cantueso:Pilonte190@192.168.1.26:554/stream1"
 )
 DURACION_VIDEO_SEG = int(os.getenv("DURACION_VIDEO_SEG", "15"))
 DIR_VIDEOS_LOCAL = os.getenv("DIR_VIDEOS_LOCAL", "/tmp/videos_portero")
-BORRAR_LOCAL_TRAS_SUBIR = True
+BORRAR_LOCAL_TRAS_SUBIR = False
 
 RCLONE_REMOTE = "gdrive"
 RCLONE_DEST_DIR = "videos-portero-cantueso"
 RCLONE_CONTIMEOUT = "15s"
 RCLONE_TIMEOUT = "30s"
-# Si el servicio systemd corre con otro usuario, indica aquí la ruta explícita a rclone.conf si hace falta
-RCLONE_CONFIG_PATH = os.getenv("RCLONE_CONFIG_PATH", "")
+RCLONE_CONFIG_PATH = os.getenv(
+    "RCLONE_CONFIG_PATH", "/home/pi/.config/rclone/rclone.conf"
+)
 
 # Evita solapar dos grabaciones si llegan llamadas muy seguidas
 grabacion_lock = threading.Lock()
